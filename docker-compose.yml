@@ -1,0 +1,47 @@
+# services:
+#   voice-assistant:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#       args:
+#         PYTHON_VERSION: 3.11.6
+#     container_name: common_acmevoice_backend
+#     ports:
+#       - "8034:8034"   # external:internal (FastAPI runs on 8034 inside container)
+#     restart: unless-stopped
+#     environment:
+#       - PYTHONUNBUFFERED=1
+#       - FASTAPI_PORT=8034
+#       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+#       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+#     user: "10001"
+
+
+services:
+  voice-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile_test
+      args:
+        PYTHON_VERSION: 3.11.6
+    container_name: common_acmevoice_backend
+    expose:
+        - "8034"   # external:internal
+    restart: unless-stopped
+    env_file:
+        - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FASTAPI_PORT=8034
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+    user: "10001"
+    networks:
+      - nginx-network
+
+networks:
+  nginx-network:
+    external: true
+#    ipam:
+#      config:
+#        - subnet: 10.240.0.0/16
